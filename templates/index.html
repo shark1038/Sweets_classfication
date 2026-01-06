@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Sweet Detection App - Home{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center min-vh-100 align-items-center">
+    <div class="col-md-6 text-center">
+        <div class="card shadow sweet-card">
+            <div class="card-body p-5">
+                <div class="mb-4 float-animation">
+                    <i class="bi bi-camera text-primary" style="font-size: 4rem; color: #e83e8c;"></i>
+                </div>
+                <h1 class="mb-4" style="color: #e83e8c;">Sweet Detection App</h1>
+                <p class="mb-4 text-muted">Upload images of sweets and get recipes with our AI-powered detection system</p>
+
+                <div class="d-grid gap-3">
+                    <a href="{{ url_for('login') }}" class="btn sweet-btn btn-lg">Login</a>
+                    <a href="{{ url_for('signup') }}" class="btn sweet-btn-outline btn-lg">Sign Up</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

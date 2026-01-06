@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block title %}Sweet Detection App - VR View{% endblock %}
+
+{% block navbar %}
+<nav class="navbar navbar-expand-lg navbar-light sweet-navbar shadow-sm">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('dashboard') }}" style="color: #e83e8c; font-weight: bold;">Sweet Detection</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('history') }}">History</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 style="color: #e83e8c;">VR Experience</h1>
+    <a href="{{ url_for('results', upload_id=upload.id) }}" class="btn sweet-btn-outline">
+        <i class="bi bi-arrow-left me-2"></i>Back to Results
+    </a>
+</div>
+
+<div class="card shadow-sm sweet-card">
+    <div class="card-body p-4">
+        <div class="vr-view">
+            <canvas id="vr-canvas" width="800" height="500" class="img-fluid rounded"></canvas>
+            <div class="p-3 text-center">
+                <p class="mb-0">
+                    <i class="bi bi-info-circle me-2"></i>
+                    This is a simplified VR representation. For a full VR experience, please use a VR headset.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm sweet-card">
+            <div class="card-body p-4">
+                <h2 style="color: #e83e8c;" class="mb-3">Original Image</h2>
+                <img src="{{ upload.filename }}" class="img-fluid rounded" alt="Original image">
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card shadow-sm sweet-card">
+            <div class="card-body p-4">
+                <h2 style="color: #e83e8c;" class="mb-3">Detected Sweets</h2>
+                
+                {% set detections = upload.detection_results|fromjson %}
+                
+                {% if detections|length > 0 %}
+                    <ul class="list-group">
+                        {% for detection in detections %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>
+                                    <strong>{{ detection.name }}</strong>
+                                </span>
+                                <span class="badge bg-primary rounded-pill">{{ (detection.confidence * 100)|round|int }}%</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted">No sweets were detected in this image.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Parse detection results
+    const detections = {{ upload.detection_results|safe }};
+    const canvas = document.getElementById('vr-canvas');
+    const ctx = canvas.getContext('2d');
+    
+    // Initialize VR view
+    function initVRView() {
+        // Clear canvas
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        // Set background
+        ctx.fillStyle = "#f8d7e5";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        // Draw a simple 3D-like representation of the sweets
+        detections.forEach((detection, index) => {
+            // Calculate position based on detection coordinates
+            const x = detection.coords[0] * canvas.width;
+            const y = detection.coords[1] * canvas.height;
+            
+            // Draw sweet representation
+            drawSweet(ctx, x, y, detection.name);
+        });
+    }
+    
+    function drawSweet(ctx, x, y, name) {
+        // Draw a 3D-like sweet
+        ctx.save();
+        
+        // Shadow for 3D effect
+        ctx.shadowColor = "rgba(0, 0, 0, 0.3)";
+        ctx.shadowBlur = 15;
+        ctx.shadowOffsetX = 10;
+        ctx.shadowOffsetY = 10;
+        
+        // Sweet shape
+        ctx.beginPath();
+        if (name.toLowerCase().includes("gulab jamun")) {
+            // Draw a circle for Gulab Jamun
+            ctx.fillStyle = "#8B4513";
+            ctx.arc(x, y, 40, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Highlight
+            ctx.beginPath();
+            ctx.fillStyle = "rgba(255, 255, 255, 0.3)";
+            ctx.arc(x - 15, y - 15, 15, 0, Math.PI * 2);
+            ctx.fill();
+        } else if (name.toLowerCase().includes("kaju katli")) {
+            // Draw a diamond for Kaju Katli
+            ctx.fillStyle = "#E8E8E8";
+            ctx.beginPath();
+            ctx.moveTo(x, y - 40);
+            ctx.lineTo(x + 40, y);
+            ctx.lineTo(x, y + 40);
+            ctx.lineTo(x - 40, y);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Silver effect
+            ctx.strokeStyle = "rgba(200, 200, 200, 0.8)";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        } else if (name.toLowerCase().includes("jalebi")) {
+            // Draw a spiral for Jalebi
+            ctx.fillStyle = "#FFA500";
+            ctx.beginPath();
+            let angle = 0;
+            let radius = 5;
+            let x1 = x;
+            let y1 = y;
+            
+            ctx.moveTo(x1, y1);
+            
+            for (let i = 0; i < 100; i++) {
+                angle += 0.2;
+                radius += 0.2;
+                x1 = x + radius * Math.cos(angle);
+                y1 = y + radius * Math.sin(angle);
+                ctx.lineTo(x1, y1);
+            }
+            
+            ctx.lineWidth = 8;
+            ctx.strokeStyle = "#FFA500";
+            ctx.stroke();
+        } else if (name.toLowerCase().includes("rasgulla")) {
+            // Draw a circle for Rasgulla
+            ctx.fillStyle = "#F5F5F5";
+            ctx.arc(x, y, 35, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Syrup effect
+            ctx.beginPath();
+            ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+            ctx.arc(x - 10, y - 10, 15, 0, Math.PI * 2);
+            ctx.fill();
+        } else if (name.toLowerCase().includes("mysore pak")) {
+            // Draw a square for Mysore Pak
+            ctx.fillStyle = "#D2B48C";
+            ctx.fillRect(x - 30, y - 30, 60, 60);
+            
+            // Texture
+            ctx.strokeStyle = "#C19A6B";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x - 25, y - 25, 50, 50);
+        } else {
+            // Generic sweet
+            ctx.fillStyle = "#FF9999";
+            ctx.fillRect(x - 30, y - 30, 60, 60);
+        }
+        
+        // Label
+        ctx.shadowColor = "transparent";
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 0;
+        
+        ctx.font = "16px Arial";
+        ctx.fillStyle = "#333";
+        ctx.textAlign = "center";
+        ctx.fillText(name, x, y + 70);
+        
+        ctx.restore();
+    }
+    
+    // Initialize VR view when page loads
+    document.addEventListener('DOMContentLoaded', initVRView);
+    
+    // Handle window resize
+    window.addEventListener('resize', function() {
+        // Redraw the canvas
+        initVRView();
+    });
+</script>
+{% endblock %}

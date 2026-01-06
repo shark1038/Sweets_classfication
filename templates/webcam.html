@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Sweet Detection App - Camera{% endblock %}
+
+{% block navbar %}
+<nav class="navbar navbar-expand-lg navbar-light sweet-navbar shadow-sm">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('dashboard') }}" style="color: #e83e8c; font-weight: bold;">Sweet Detection</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('history') }}">History</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow sweet-card">
+            <div class="card-body p-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <a href="{{ url_for('dashboard') }}" class="btn sweet-btn-outline">
+                        <i class="bi bi-arrow-left me-2"></i>Back
+                    </a>
+                    <h1 style="color: #e83e8c;" class="m-0">Camera Capture</h1>
+                    <div style="width: 85px;"></div> <!-- Spacer for alignment -->
+                </div>
+                
+                <div class="webcam-container mb-4">
+                    <div class="border rounded overflow-hidden bg-light">
+                        <video id="webcam" class="w-100" autoplay playsinline></video>
+                        <canvas id="canvas" class="d-none"></canvas>
+                        <img id="captured-image" class="w-100 d-none" alt="Captured image">
+                    </div>
+                </div>
+                
+                <form method="POST" action="{{ url_for('webcam') }}" id="webcam-form" class="text-center">
+                    <input type="hidden" id="image" name="image">
+                    
+                    <div class="d-flex justify-content-center gap-3" id="capture-controls">
+                        <button type="button" id="capture-btn" class="btn sweet-btn btn-lg">
+                            <i class="bi bi-camera me-2"></i>Capture Photo
+                        </button>
+                    </div>
+                    
+                    <div class="d-flex justify-content-center gap-3 d-none" id="review-controls">
+                        <button type="button" id="retake-btn" class="btn sweet-btn-outline btn-lg">
+                            <i class="bi bi-arrow-repeat me-2"></i>Retake
+                        </button>
+                        <button type="submit" id="upload-btn" class="btn sweet-btn btn-lg">
+                            <i class="bi bi-upload me-2"></i>Upload
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // DOM elements
+    const webcamElement = document.getElementById('webcam');
+    const canvasElement = document.getElementById('canvas');
+    const capturedImage = document.getElementById('captured-image');
+    const captureBtn = document.getElementById('capture-btn');
+    const retakeBtn = document.getElementById('retake-btn');
+    const uploadBtn = document.getElementById('upload-btn');
+    const captureControls = document.getElementById('capture-controls');
+    const reviewControls = document.getElementById('review-controls');
+    const imageInput = document.getElementById('image');
+    
+    // Stream object
+    let stream = null;
+    
+    // Start webcam
+    async function startWebcam() {
+        try {
+            // Check if device is mobile
+            const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+            
+            const constraints = {
+                video: {
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 },
+                    facingMode: isMobile ? "environment" : "user"
+                }
+            };
+            
+            stream = await navigator.mediaDevices.getUserMedia(constraints);
+            webcamElement.srcObject = stream;
+            webcamElement.classList.remove('d-none');
+            capturedImage.classList.add('d-none');
+            
+            captureControls.classList.remove('d-none');
+            reviewControls.classList.add('d-none');
+        } catch (err) {
+            console.error("Error accessing webcam:", err);
+            alert("Error accessing webcam. Please make sure you have granted camera permissions.");
+        }
+    }
+    
+    // Capture photo
+    function capturePhoto() {
+        const context = canvasElement.getContext('2d');
+        
+        // Set canvas dimensions to match video
+        canvasElement.width = webcamElement.videoWidth;
+        canvasElement.height = webcamElement.videoHeight;
+        
+        // Draw video frame to canvas
+        context.drawImage(webcamElement, 0, 0, canvasElement.width, canvasElement.height);
+        
+        // Get data URL from canvas
+        const dataURL = canvasElement.toDataURL('image/jpeg');
+        
+        // Set the image source and form input value
+        capturedImage.src = dataURL;
+        imageInput.value = dataURL;
+        
+        // Show captured image, hide video
+        webcamElement.classList.add('d-none');
+        capturedImage.classList.remove('d-none');
+        
+        // Show review controls, hide capture controls
+        captureControls.classList.add('d-none');
+        reviewControls.classList.remove('d-none');
+        
+        // Stop the webcam stream
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+            stream = null;
+        }
+    }
+    
+    // Event listeners
+    captureBtn.addEventListener('click', capturePhoto);
+    retakeBtn.addEventListener('click', startWebcam);
+    
+    // Form submission
+    document.getElementById('webcam-form').addEventListener('submit', function() {
+        uploadBtn.disabled = true;
+        uploadBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Processing...';
+    });
+    
+    // Start webcam when page loads
+    document.addEventListener('DOMContentLoaded', startWebcam);
+</script>
+{% endblock %}

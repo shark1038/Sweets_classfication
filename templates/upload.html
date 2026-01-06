@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Sweet Detection App - Upload{% endblock %}
+
+{% block navbar %}
+<nav class="navbar navbar-expand-lg navbar-light sweet-navbar shadow-sm">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('dashboard') }}" style="color: #e83e8c; font-weight: bold;">Sweet Detection</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('history') }}">History</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow sweet-card">
+            <div class="card-body p-5">
+                <h1 class="text-center mb-4" style="color: #e83e8c;">Upload Image</h1>
+                
+                <form method="POST" action="{{ url_for('upload') }}" enctype="multipart/form-data" class="text-center">
+                    <div class="mb-4">
+                        <div class="upload-area p-5 border border-2 border-dashed rounded mb-3" id="drop-area">
+                            <i class="bi bi-cloud-arrow-up fs-1 mb-3" style="color: #e83e8c;"></i>
+                            <p class="mb-3">Drag and drop an image here, or click to select</p>
+                            <input type="file" id="image" name="image" class="form-control" accept="image/*" required>
+                        </div>
+                        <div class="mb-3" id="preview-container" style="display: none;">
+                            <img id="preview-image" class="img-fluid rounded" alt="Preview">
+                        </div>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn sweet-btn btn-lg" id="upload-btn">
+                            <i class="bi bi-upload me-2"></i>Upload and Detect
+                        </button>
+                    </div>
+                </form>
+                
+                <div class="text-center mt-4">
+                    <a href="{{ url_for('dashboard') }}" class="btn sweet-btn-outline">
+                        <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Preview image before upload
+    document.getElementById('image').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('preview-image').src = e.target.result;
+                document.getElementById('preview-container').style.display = 'block';
+                document.getElementById('drop-area').classList.add('border-primary');
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+    
+    // Drag and drop functionality
+    const dropArea = document.getElementById('drop-area');
+    
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, preventDefaults, false);
+    });
+    
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+    
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropArea.addEventListener(eventName, highlight, false);
+    });
+    
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropArea.addEventListener(eventName, unhighlight, false);
+    });
+    
+    function highlight() {
+        dropArea.classList.add('border-primary');
+    }
+    
+    function unhighlight() {
+        dropArea.classList.remove('border-primary');
+    }
+    
+    dropArea.addEventListener('drop', handleDrop, false);
+    
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        
+        if (files.length) {
+            document.getElementById('image').files = files;
+            
+            // Trigger change event
+            const event = new Event('change');
+            document.getElementById('image').dispatchEvent(event);
+        }
+    }
+    
+    // Form submission
+    document.querySelector('form').addEventListener('submit', function() {
+        const uploadBtn = document.getElementById('upload-btn');
+        uploadBtn.disabled = true;
+        uploadBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Processing...';
+    });
+</script>
+{% endblock %}

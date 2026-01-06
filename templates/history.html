@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Sweet Detection App - History{% endblock %}
+
+{% block navbar %}
+<nav class="navbar navbar-expand-lg navbar-light sweet-navbar shadow-sm">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('dashboard') }}" style="color: #e83e8c; font-weight: bold;">Sweet Detection</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="{{ url_for('history') }}">History</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 style="color: #e83e8c;">Upload History</h1>
+    <a href="{{ url_for('dashboard') }}" class="btn sweet-btn-outline">
+        <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+    </a>
+</div>
+
+{% if uploads %}
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        {% for upload in uploads %}
+            <div class="col">
+                <div class="card h-100 shadow-sm sweet-card">
+                    <div class="position-relative">
+                        <img src="{{ upload.filename }}" class="card-img-top" alt="Uploaded image" style="height: 200px; object-fit: cover;">
+                        <div class="position-absolute bottom-0 start-0 end-0 p-2 bg-dark bg-opacity-50 text-white">
+                            <small>{{ upload.timestamp.strftime('%Y-%m-%d %H:%M') }}</small>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        {% set detections = upload.detection_results|fromjson %}
+                        <h5 class="card-title" style="color: #e83e8c;">
+                            {{ detections|length }} Sweet{% if detections|length != 1 %}s{% endif %} Detected
+                        </h5>
+                        <p class="card-text">
+                            {% if detections|length > 0 %}
+                                {% for detection in detections[:2] %}
+                                    <span class="badge bg-light text-dark me-1 mb-1">{{ detection.name }}</span>
+                                {% endfor %}
+                                {% if detections|length > 2 %}
+                                    <span class="badge bg-light text-dark">+{{ detections|length - 2 }} more</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="text-muted">No sweets detected</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="card-footer bg-transparent border-top-0">
+                        <a href="{{ url_for('results', upload_id=upload.id) }}" class="btn sweet-btn w-100">
+                            <i class="bi bi-eye me-2"></i>View Results
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card shadow-sm sweet-card">
+        <div class="card-body p-5 text-center">
+            <i class="bi bi-clock-history fs-1 mb-3" style="color: #e83e8c;"></i>
+            <h3 class="mb-3">No Upload History</h3>
+            <p class="text-muted mb-4">You haven't uploaded any images yet. Start by uploading an image or taking a photo.</p>
+            <div class="d-grid gap-3">
+                <a href="{{ url_for('upload') }}" class="btn sweet-btn">
+                    <i class="bi bi-upload me-2"></i>Upload Image
+                </a>
+                <a href="{{ url_for('webcam') }}" class="btn sweet-btn-outline">
+                    <i class="bi bi-camera me-2"></i>Take Photo
+                </a>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

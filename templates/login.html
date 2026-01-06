@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Sweet Detection App - Login{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow sweet-card">
+            <div class="card-body p-5">
+                <h1 class="text-center mb-4" style="color: #e83e8c;">Login</h1>
+                
+                <form method="POST" action="{{ url_for('login') }}">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email address</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn sweet-btn btn-lg">Login</button>
+                    </div>
+                </form>
+                
+                <div class="text-center mt-4">
+                    <p>Don't have an account? <a href="{{ url_for('signup') }}" style="color: #e83e8c;">Sign up</a></p>
+                    <a href="{{ url_for('index') }}" class="btn sweet-btn-outline">Back to Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Sweet Detection App - Dashboard{% endblock %}
+
+{% block navbar %}
+<nav class="navbar navbar-expand-lg navbar-light sweet-navbar shadow-sm">
+    <div class="container">
+        <a class="navbar-brand" href="{{ url_for('dashboard') }}" style="color: #e83e8c; font-weight: bold;">Sweet Detection</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" href="{{ url_for('dashboard') }}">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('history') }}">History</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<h1 class="text-center mb-5" style="color: #e83e8c;">Welcome to Sweet Detection</h1>
+
+<div class="row row-cols-1 row-cols-md-2 g-4 mb-5">
+    <div class="col">
+        <div class="card h-100 shadow-sm sweet-card feature-card">
+            <div class="card-body text-center p-5">
+                <i class="bi bi-upload fs-1 mb-3" style="color: #e83e8c;"></i>
+                <h2 class="card-title mb-3">Upload Image</h2>
+                <p class="card-text text-muted mb-4">Upload an image from your device to detect sweets</p>
+                <a href="{{ url_for('upload') }}" class="btn sweet-btn">Upload Image</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100 shadow-sm sweet-card feature-card">
+            <div class="card-body text-center p-5">
+                <i class="bi bi-camera fs-1 mb-3" style="color: #e83e8c;"></i>
+                <h2 class="card-title mb-3">Capture Image</h2>
+                <p class="card-text text-muted mb-4">Use your camera to take a photo of sweets</p>
+                <a href="{{ url_for('webcam') }}" class="btn sweet-btn">Open Camera</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="text-center">
+    <a href="{{ url_for('history') }}" class="btn sweet-btn-outline">
+        <i class="bi bi-clock-history me-2"></i>View Upload History
+    </a>
+</div>
+{% endblock %}
